@@ -88,4 +88,4 @@ tests.forEach(({ label, fn }) => {
   if (!result.valid) console.log('  Errors:', result.errors);
 });
 
-module.exports = { validateLogin, validateRegister };
+module.exports = { validateLogin, validateRegister }; 
