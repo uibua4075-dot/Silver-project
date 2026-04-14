@@ -93,4 +93,4 @@ async function initSchema() {
   console.log('[DB] Schema initialised.');
 }
 
-module.exports = { getPool, testConnection, query, closePool, initSchema };
+module.exports = { getPool, testConnection, query, closePool, initSchema }; 
