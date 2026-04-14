@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Register</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 36px;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 4px; }
+    p.sub { color: #6b7280; font-size: 13px; margin-bottom: 24px; }
+    label { display: block; font-size: 13px; color: #374151; font-weight: 500; margin-bottom: 5px; }
+    input {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; outline: none; margin-bottom: 4px;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #4f46e5; }
+    .err { color: #dc2626; font-size: 11px; min-height: 16px; margin-bottom: 10px; }
+    .strength-bar {
+      height: 4px; border-radius: 2px;
+      background: #e5e7eb; margin: 4px 0 12px; overflow: hidden;
+    }
+    .strength-fill { height: 100%; width: 0; transition: width .3s, background .3s; border-radius: 2px; }
+    button {
+      width: 100%; padding: 11px;
+      background: #4f46e5; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background .2s;
+    }
+    button:hover { background: #4338ca; }
+    #success { display:none; color: #16a34a; text-align: center; font-weight: 600; margin-top: 14px; }
+    .link { text-align: center; margin-top: 16px; font-size: 13px; color: #6b7280; }
+    .link a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Create an account</h1>
+    <p class="sub">Fill in the details below to get started</p>
+
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="john_doe"/>
+    <div class="err" id="uErr"></div>
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" placeholder="you@example.com"/>
+    <div class="err" id="eErr"></div>
+
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Create a strong password" oninput="checkStrength(this.value)"/>
+    <div class="strength-bar"><div class="strength-fill" id="sBar"></div></div>
+    <div class="err" id="pErr"></div>
+
+    <label for="confirm">Confirm password</label>
+    <input type="password" id="confirm" placeholder="Re-enter password"/>
+    <div class="err" id="cErr"></div>
+
+    <button onclick="handleRegister()">Create Account</button>
+    <div id="success">✓ Account created! <a href="login.html">Sign in →</a></div>
+
+    <div class="link">Already have an account? <a href="login.html">Sign in</a></div>
+  </div>
+
+  <script>
+    function checkStrength(pw) {
+      let score = 0;
+      if (pw.length >= 6)  score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw)) score++;
+      if (/[0-9]/.test(pw)) score++;
+      if (/[^a-zA-Z0-9]/.test(pw)) score++;
+
+      const bar = document.getElementById('sBar');
+      const colors = ['#ef4444','#f97316','#eab308','#22c55e','#16a34a'];
+      bar.style.width  = (score * 20) + '%';
+      bar.style.background = colors[score - 1] || '#e5e7eb';
+    }
+
+    function setErr(id, msg) { document.getElementById(id).textContent = msg; }
+    function clearErrs() { ['uErr','eErr','pErr','cErr'].forEach(id => setErr(id,'')); }
+
+    function handleRegister() {
+      clearErrs();
+      const u  = document.getElementById('username').value.trim();
+      const e  = document.getElementById('email').value.trim();
+      const p  = document.getElementById('password').value;
+      const c  = document.getElementById('confirm').value;
+      let valid = true;
+
+      if (u.length < 3)               { setErr('uErr','Username must be at least 3 characters.'); valid=false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { setErr('eErr','Invalid email address.'); valid=false; }
+      if (p.length < 6)               { setErr('pErr','Password must be at least 6 characters.'); valid=false; }
+      if (p !== c)                    { setErr('cErr','Passwords do not match.'); valid=false; }
+
+      if (valid) {
+        document.getElementById('success').style.display = 'block';
+        // In real app: POST to /api/register
+      }
+    }
+  </script>
+</body>
+</html>

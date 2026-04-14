@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forgot Password</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #fff; border-radius: 12px; padding: 36px;
+      width: 100%; max-width: 400px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+    .icon { font-size: 36px; margin-bottom: 12px; }
+    h1 { font-size: 22px; color: #1a1a2e; margin-bottom: 6px; }
+    p.sub { color: #6b7280; font-size: 14px; margin-bottom: 24px; line-height: 1.6; }
+    label { display: block; font-size: 13px; color: #374151; font-weight: 500; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid #d1d5db; border-radius: 8px;
+      font-size: 14px; outline: none; margin-bottom: 6px;
+      transition: border-color .2s;
+    }
+    input:focus { border-color: #4f46e5; }
+    .err { color: #dc2626; font-size: 12px; min-height: 18px; margin-bottom: 10px; }
+    button {
+      width: 100%; padding: 11px;
+      background: #4f46e5; color: #fff;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: background .2s;
+    }
+    button:hover { background: #4338ca; }
+    button:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+    /* Step containers */
+    #step1, #step2, #step3 { display: none; }
+    #step1 { display: block; }
+
+    .otp-row { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; }
+    .otp-row input {
+      width: 48px; height: 52px; text-align: center;
+      font-size: 20px; font-weight: 700;
+      margin: 0; padding: 0;
+    }
+    .info { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;
+      padding: 12px 14px; font-size: 13px; color: #1e40af; margin-bottom: 18px; }
+    .link { text-align: center; margin-top: 14px; font-size: 13px; color: #6b7280; }
+    .link a { color: #4f46e5; text-decoration: none; font-weight: 500; }
+    #successMsg { color: #16a34a; text-align: center; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+
+    <!-- Step 1: Enter email -->
+    <div id="step1">
+      <div class="icon">🔒</div>
+      <h1>Forgot password?</h1>
+      <p class="sub">Enter your registered email address and we'll send you a reset code.</p>
+      <label for="email">Email address</label>
+      <input type="email" id="email" placeholder="you@example.com"/>
+      <div class="err" id="emailErr"></div>
+      <button onclick="sendCode()">Send Reset Code</button>
+      <div class="link"><a href="login.html">← Back to login</a></div>
+    </div>
+
+    <!-- Step 2: Enter OTP -->
+    <div id="step2">
+      <div class="icon">📬</div>
+      <h1>Check your inbox</h1>
+      <p class="sub">We sent a 4-digit code to <strong id="sentTo"></strong>. Enter it below.</p>
+      <div class="otp-row">
+        <input type="text" maxlength="1" class="otp" id="o1" oninput="otpNav(this,'o2')"/>
+        <input type="text" maxlength="1" class="otp" id="o2" oninput="otpNav(this,'o3')"/>
+        <input type="text" maxlength="1" class="otp" id="o3" oninput="otpNav(this,'o4')"/>
+        <input type="text" maxlength="1" class="otp" id="o4" oninput="otpNav(this,null)"/>
+      </div>
+      <div class="err" id="otpErr"></div>
+      <button onclick="verifyOtp()">Verify Code</button>
+      <div class="link"><a href="#" onclick="showStep(1)">Resend code</a></div>
+    </div>
+
+    <!-- Step 3: New password -->
+    <div id="step3">
+      <div class="icon">🔑</div>
+      <h1>Set new password</h1>
+      <p class="sub">Choose a strong new password for your account.</p>
+      <label for="np">New password</label>
+      <input type="password" id="np" placeholder="Min. 6 characters"/>
+      <label for="cp">Confirm password</label>
+      <input type="password" id="cp" placeholder="Re-enter password"/>
+      <div class="err" id="npErr"></div>
+      <button onclick="resetPassword()">Reset Password</button>
+      <div id="successMsg" style="display:none; margin-top:14px;">
+        ✓ Password reset! <a href="login.html" style="color:#4f46e5">Sign in →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function showStep(n) {
+      [1,2,3].forEach(i => document.getElementById('step'+i).style.display = i===n ? 'block' : 'none');
+    }
+
+    function sendCode() {
+      const email = document.getElementById('email').value.trim();
+      const err   = document.getElementById('emailErr');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = 'Please enter a valid email address.'; return;
+      }
+      err.textContent = '';
+      document.getElementById('sentTo').textContent = email;
+      showStep(2);
+      // In real app: POST /api/forgot-password { email }
+    }
+
+    function otpNav(el, nextId) {
+      if (el.value && nextId) document.getElementById(nextId).focus();
+    }
+
+    function verifyOtp() {
+      const code = ['o1','o2','o3','o4'].map(id => document.getElementById(id).value).join('');
+      const err  = document.getElementById('otpErr');
+      if (code.length < 4 || !/^\d{4}$/.test(code)) {
+        err.textContent = 'Please enter the 4-digit code.'; return;
+      }
+      err.textContent = '';
+      showStep(3);
+      // In real app: POST /api/verify-otp { code }
+    }
+
+    function resetPassword() {
+      const np  = document.getElementById('np').value;
+      const cp  = document.getElementById('cp').value;
+      const err = document.getElementById('npErr');
+      if (np.length < 6)  { err.textContent = 'Password must be at least 6 characters.'; return; }
+      if (np !== cp)       { err.textContent = 'Passwords do not match.'; return; }
+      err.textContent = '';
+      document.getElementById('successMsg').style.display = 'block';
+      // In real app: POST /api/reset-password { token, newPassword }
+    }
+  </script>
+</body>
+</html>
